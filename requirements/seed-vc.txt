@@ -1,0 +1,14 @@
+# Inference dependencies for the pinned Seed-VC v1 checkout.
+# Install PyTorch, torchvision and torchaudio separately for your accelerator.
+numpy==1.26.4
+scipy==1.13.1
+librosa==0.10.2
+soundfile==0.12.1
+munch==4.0.0
+einops==0.8.0
+descript-audio-codec==1.0.0
+transformers==4.46.3
+huggingface-hub>=0.28.1,<1
+accelerate>=1.0,<2
+PyYAML>=6,<7
+tqdm>=4.66,<5

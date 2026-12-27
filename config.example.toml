@@ -1,0 +1,23 @@
+# Paths are relative to this file. Use forward slashes on Windows.
+[runtime]
+ffmpeg = "ffmpeg"
+timeout_seconds = 3600
+output_dir = "outputs"
+
+[ace_step]
+repo = "models/ACE-Step-1.5"
+python = "models/ACE-Step-1.5/.venv/Scripts/python.exe"
+model = "acestep-v15-turbo"
+device = "cuda"
+offload_to_cpu = true
+
+[demucs]
+python = "models/demucs-env/Scripts/python.exe"
+model = "htdemucs"
+device = "cuda"
+segment_seconds = 7
+
+[seed_vc]
+repo = "models/seed-vc"
+python = "models/seed-vc/.venv/Scripts/python.exe"
+fp16 = true
