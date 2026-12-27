@@ -67,7 +67,11 @@ def doctor(config: RuntimeConfig, *, convert_only: bool) -> None:
             [
                 str(config.demucs_python),
                 "-c",
-                "import torch, torchaudio, demucs; print('CUDA available:', torch.cuda.is_available())",
+                (
+                    "import torch, torchaudio, demucs; "
+                    "assert torchaudio.list_audio_backends(), 'Install a TorchAudio backend such as soundfile'; "
+                    "print('CUDA available:', torch.cuda.is_available())"
+                ),
             ],
             Path.cwd(),
         ),

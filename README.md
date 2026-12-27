@@ -62,7 +62,7 @@ The adapter uses the upstream Python API with a single Turbo generation and CPU 
 ```powershell
 uv venv --python 3.11 models/demucs-env
 uv pip install --python models/demucs-env/Scripts/python.exe torch==2.4.0 torchaudio==2.4.0 --index-url https://download.pytorch.org/whl/cu124
-uv pip install --python models/demucs-env/Scripts/python.exe demucs==4.0.1
+uv pip install --python models/demucs-env/Scripts/python.exe demucs==4.0.1 "numpy<2" soundfile==0.12.1
 ```
 
 ### 4. Install Seed-VC
