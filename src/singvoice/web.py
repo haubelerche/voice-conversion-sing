@@ -32,6 +32,7 @@ def launch(config: RuntimeConfig, *, port: int, share: bool = False) -> None:
     auth = (
         (os.environ.get("SINGVOICE_DEMO_USER", "demo"), password) if password else None
     )
+    hosted = share or auth is not None
     labels = {
         "reference": "Preparing your voice reference",
         "generate": "Generating the source song with ACE-Step",
@@ -147,7 +148,7 @@ def launch(config: RuntimeConfig, *, port: int, share: bool = False) -> None:
                     with gr.Row():
                         duration = gr.Slider(
                             10,
-                            60 if share else 180,
+                            60 if hosted else 180,
                             value=20,
                             step=5,
                             label="Duration (seconds)",
@@ -163,7 +164,7 @@ def launch(config: RuntimeConfig, *, port: int, share: bool = False) -> None:
                     steps = gr.Slider(
                         10,
                         50,
-                        value=30 if share else 40,
+                        value=30 if hosted else 40,
                         step=1,
                         label="Seed-VC diffusion steps",
                     )
@@ -216,10 +217,10 @@ def launch(config: RuntimeConfig, *, port: int, share: bool = False) -> None:
             outputs=[original, converted, personalized, manifest],
             concurrency_limit=1,
         )
-    demo.queue(default_concurrency_limit=1, max_size=3 if share else None).launch(
+    demo.queue(default_concurrency_limit=1, max_size=3 if hosted else None).launch(
         server_name="127.0.0.1",
         server_port=port,
         share=share,
         auth=auth,
-        max_file_size="100mb" if share else None,
+        max_file_size="100mb" if hosted else None,
     )
