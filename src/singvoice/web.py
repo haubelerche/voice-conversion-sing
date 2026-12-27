@@ -6,7 +6,8 @@ from singvoice.config import PipelineError, RuntimeConfig
 from singvoice.pipeline import MixSpec, SingingPipeline
 
 DEMO_CAPTION = (
-    "Warm acoustic pop, fingerpicked guitar, gentle drums, intimate lead vocal"
+    "English acoustic pop song, a solo female singer clearly singing the lyrics from the first beat, "
+    "upfront dry lead vocal throughout, minimal fingerpicked guitar accompaniment, 96 BPM"
 )
 DEMO_LYRICS = """[Verse]
 Morning light across the floor
@@ -14,7 +15,7 @@ I tie my shoes and close the door
 
 [Chorus]
 With open skies and room to grow
-I'll find the places I don't know"""
+I will follow where the river flows"""
 
 
 def launch(config: RuntimeConfig, *, port: int, share: bool = False) -> None:
@@ -149,11 +150,13 @@ def launch(config: RuntimeConfig, *, port: int, share: bool = False) -> None:
                         duration = gr.Slider(
                             10,
                             60 if hosted else 180,
-                            value=20,
+                            value=30,
                             step=5,
                             label="Duration (seconds)",
                         )
-                        seed = gr.Number(value=42, precision=0, label="Generation seed")
+                        seed = gr.Number(
+                            value=2026, precision=0, label="Generation seed"
+                        )
                 with gr.Group(visible=False) as source_fields:
                     source = gr.Audio(
                         label="Source song (authorized local audio)",
@@ -185,9 +188,14 @@ def launch(config: RuntimeConfig, *, port: int, share: bool = False) -> None:
                     elem_id="personalized-output",
                 )
                 with gr.Accordion("Compare source and converted vocals", open=True):
-                    original = gr.Audio(label="Source song", interactive=False)
+                    preview_format = "mp3" if hosted else None
+                    original = gr.Audio(
+                        label="Source song", interactive=False, format=preview_format
+                    )
                     converted = gr.Audio(
-                        label="Converted singing voice", interactive=False
+                        label="Converted singing voice",
+                        interactive=False,
+                        format=preview_format,
                     )
                 manifest = gr.File(label="Job report", interactive=False)
         mode.change(
