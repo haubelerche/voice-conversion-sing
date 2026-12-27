@@ -2,6 +2,14 @@
 
 Zero-shot singing voice conversion and personalized music generation using ACE-Step 1.5, Demucs and Seed-VC. SingVoice converts the singing timbre of an original generated song or a locally supplied recording using a short speech reference. No speaker-specific training is required.
 
+## Live demo
+
+[Open the SingVoice demo](https://f66b690a6ee51d.app.lhr.life)
+
+Sign in with your demo credentials, then record or upload 5–15 seconds of speech. Select **Generate a song** to try the prefilled prompt and lyrics, or **Convert a song** to use your own recording. Click **Personalize song** to generate and download the final WAV.
+
+The demo runs on a local GPU through a temporary HTTPS link. The link may change when the tunnel reconnects. See the [local web demo instructions](#local-web-demo) to run it from this repository.
+
 ## Workflow
 
 ```mermaid
