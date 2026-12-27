@@ -18,7 +18,9 @@ With open skies and room to grow
 I will follow where the river flows"""
 
 
-def launch(config: RuntimeConfig, *, port: int, share: bool = False) -> None:
+def launch(
+    config: RuntimeConfig, *, port: int, share: bool = False, public: bool = False
+) -> None:
     try:
         import gradio as gr
     except ImportError as exc:
@@ -27,13 +29,13 @@ def launch(config: RuntimeConfig, *, port: int, share: bool = False) -> None:
         ) from exc
 
     pipeline = SingingPipeline(config)
-    if share:
+    if share or public:
         config.check_paths(generate=True)
-    password = os.environ.get("SINGVOICE_DEMO_PASSWORD")
+    password = None if public else os.environ.get("SINGVOICE_DEMO_PASSWORD")
     auth = (
         (os.environ.get("SINGVOICE_DEMO_USER", "demo"), password) if password else None
     )
-    hosted = share or auth is not None
+    hosted = share or public or auth is not None
     labels = {
         "reference": "Preparing your voice reference",
         "generate": "Generating the source song with ACE-Step",

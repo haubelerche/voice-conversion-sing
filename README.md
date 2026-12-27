@@ -6,7 +6,7 @@ Zero-shot singing voice conversion and personalized music generation using ACE-S
 
 [Open the SingVoice demo](https://f66b690a6ee51d.app.lhr.life)
 
-Sign in with your demo credentials, then record or upload 5–15 seconds of speech. Select **Generate a song** to try the prefilled prompt and lyrics, or **Convert a song** to use your own recording. Click **Personalize song** to generate and download the final WAV.
+Record or upload 5–15 seconds of speech to try the demo without an account. Select **Generate a song** to try the prefilled prompt and lyrics, or **Convert a song** to use your own recording. Click **Personalize song** to generate and download the final WAV.
 
 The demo runs on a local GPU through a temporary HTTPS link. The link may change when the tunnel reconnects. See the [local web demo instructions](#local-web-demo) to run it from this repository.
 
@@ -124,6 +124,8 @@ To make the running demo available over a temporary HTTPS link, start it with `-
 ```powershell
 .venv/Scripts/singvoice.exe web --share
 ```
+
+When publishing the demo through a reverse proxy or an existing HTTPS tunnel, use `singvoice web --public` to allow guests to use the app without an account.
 
 ## Job output
 

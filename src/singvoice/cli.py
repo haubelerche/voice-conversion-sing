@@ -55,6 +55,11 @@ def build_parser() -> argparse.ArgumentParser:
     web.add_argument(
         "--share", action="store_true", help="Create a temporary HTTPS share link."
     )
+    web.add_argument(
+        "--public",
+        action="store_true",
+        help="Serve a hosted demo without requiring sign-in.",
+    )
     return parser
 
 
@@ -147,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "web":
             from singvoice.web import launch
 
-            launch(config, port=args.port, share=args.share)
+            launch(config, port=args.port, share=args.share, public=args.public)
             return 0
         mix = MixSpec(
             args.svc_steps, args.svc_cfg, args.vocal_gain_db, args.instrumental_gain_db
