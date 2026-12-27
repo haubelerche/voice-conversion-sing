@@ -23,6 +23,8 @@ def launch(
 ) -> None:
     try:
         import gradio as gr
+        from starlette.middleware import Middleware
+        from starlette.middleware.gzip import GZipMiddleware
     except ImportError as exc:
         raise PipelineError(
             'Install the web extra with: pip install -e ".[web]"'
@@ -36,6 +38,16 @@ def launch(
         (os.environ.get("SINGVOICE_DEMO_USER", "demo"), password) if password else None
     )
     hosted = share or public or auth is not None
+
+    class PageCompression(GZipMiddleware):
+        async def __call__(self, scope, receive, send):
+            path = scope.get("path", "")
+            if scope["type"] == "http" and (
+                path in {"/", "/config"} or path.startswith("/assets/")
+            ):
+                await super().__call__(scope, receive, send)
+            else:
+                await self.app(scope, receive, send)
     labels = {
         "reference": "Preparing your voice reference",
         "generate": "Generating the source song with ACE-Step",
@@ -233,4 +245,5 @@ def launch(
         share=share,
         auth=auth,
         max_file_size="100mb" if hosted else None,
+        app_kwargs={"middleware": [Middleware(PageCompression, compresslevel=5)]},
     )
