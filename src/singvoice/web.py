@@ -1,11 +1,23 @@
+import os
 from pathlib import Path
 
 from singvoice.backends import GenerationSpec
 from singvoice.config import PipelineError, RuntimeConfig
 from singvoice.pipeline import MixSpec, SingingPipeline
 
+DEMO_CAPTION = (
+    "Warm acoustic pop, fingerpicked guitar, gentle drums, intimate lead vocal"
+)
+DEMO_LYRICS = """[Verse]
+Morning light across the floor
+I tie my shoes and close the door
 
-def launch(config: RuntimeConfig, *, port: int) -> None:
+[Chorus]
+With open skies and room to grow
+I'll find the places I don't know"""
+
+
+def launch(config: RuntimeConfig, *, port: int, share: bool = False) -> None:
     try:
         import gradio as gr
     except ImportError as exc:
@@ -14,6 +26,12 @@ def launch(config: RuntimeConfig, *, port: int) -> None:
         ) from exc
 
     pipeline = SingingPipeline(config)
+    if share:
+        config.check_paths(generate=True)
+    password = os.environ.get("SINGVOICE_DEMO_PASSWORD")
+    auth = (
+        (os.environ.get("SINGVOICE_DEMO_USER", "demo"), password) if password else None
+    )
     labels = {
         "reference": "Preparing your voice reference",
         "generate": "Generating the source song with ACE-Step",
@@ -32,6 +50,7 @@ def launch(config: RuntimeConfig, *, port: int) -> None:
         source,
         caption,
         lyrics,
+        language,
         duration,
         seed,
         steps,
@@ -44,7 +63,7 @@ def launch(config: RuntimeConfig, *, port: int) -> None:
         if mode == "Convert a song" and not source:
             raise gr.Error("Upload the source song first.")
         generation = (
-            GenerationSpec(caption, lyrics, duration, seed=int(seed))
+            GenerationSpec(caption, lyrics, duration, language=language, seed=int(seed))
             if mode == "Generate a song"
             else None
         )
@@ -74,33 +93,64 @@ def launch(config: RuntimeConfig, *, port: int) -> None:
 
     with gr.Blocks(
         title="SingVoice",
-        theme=gr.themes.Soft(primary_hue="indigo"),
+        theme=gr.themes.Soft(primary_hue="indigo", neutral_hue="slate"),
         analytics_enabled=False,
+        css="""
+        .gradio-container { max-width: 1200px !important; margin: 0 auto; }
+        #studio-title { padding: 20px 0 12px; }
+        #studio-title h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); letter-spacing: -0.045em; }
+        #workspace { align-items: flex-start; }
+        #personalized-output { border-color: var(--color-accent) !important; }
+        """,
     ) as demo:
         gr.Markdown(
-            "# SingVoice\nPersonalized music generation and zero-shot singing voice conversion."
+            "# SingVoice\nCreate an original song in your own voice. ACE-Step 1.5, Demucs and Seed-VC run the full generation and conversion workflow.",
+            elem_id="studio-title",
         )
-        with gr.Row():
+        with gr.Row(elem_id="workspace"):
             with gr.Column():
+                gr.Markdown("## Create your song")
                 mode = gr.Radio(
                     ["Generate a song", "Convert a song"],
                     value="Generate a song",
                     label="Workflow",
                 )
                 reference = gr.Audio(
-                    label="Speech reference (1–25 seconds)",
+                    label="Your voice reference (1–25 seconds)",
                     sources=["upload", "microphone"],
                     type="filepath",
+                )
+                gr.Markdown(
+                    "Record 5–15 seconds of clear speech, or upload a recording you have permission to use."
                 )
                 with gr.Group(visible=True) as generation_fields:
                     caption = gr.Textbox(
                         label="Music description",
-                        placeholder="Acoustic pop, warm guitar, intimate lead vocals",
+                        value=DEMO_CAPTION,
                     )
-                    lyrics = gr.Textbox(label="Original lyrics", lines=6)
+                    lyrics = gr.Textbox(
+                        label="Original lyrics", lines=6, value=DEMO_LYRICS
+                    )
+                    language = gr.Dropdown(
+                        choices=[
+                            ("English", "en"),
+                            ("Vietnamese", "vi"),
+                            ("Chinese", "zh"),
+                            ("Japanese", "ja"),
+                            ("Korean", "ko"),
+                            ("Spanish", "es"),
+                            ("Auto / other", "unknown"),
+                        ],
+                        value="en",
+                        label="Vocal language",
+                    )
                     with gr.Row():
                         duration = gr.Slider(
-                            10, 180, value=30, step=5, label="Duration (seconds)"
+                            10,
+                            60 if share else 180,
+                            value=20,
+                            step=5,
+                            label="Duration (seconds)",
                         )
                         seed = gr.Number(value=42, precision=0, label="Generation seed")
                 with gr.Group(visible=False) as source_fields:
@@ -111,7 +161,11 @@ def launch(config: RuntimeConfig, *, port: int) -> None:
                     )
                 with gr.Accordion("Conversion and mix settings", open=False):
                     steps = gr.Slider(
-                        10, 50, value=40, step=1, label="Seed-VC diffusion steps"
+                        10,
+                        50,
+                        value=30 if share else 40,
+                        step=1,
+                        label="Seed-VC diffusion steps",
                     )
                     vocal = gr.Slider(
                         -12, 12, value=0, step=0.5, label="Vocal gain (dB)"
@@ -121,9 +175,19 @@ def launch(config: RuntimeConfig, *, port: int) -> None:
                     )
                 submit = gr.Button("Personalize song", variant="primary")
             with gr.Column():
-                original = gr.Audio(label="Source song", interactive=False)
-                converted = gr.Audio(label="Converted singing voice", interactive=False)
-                personalized = gr.Audio(label="Personalized song", interactive=False)
+                gr.Markdown(
+                    "## Listen & download\nThe result will appear here after generation, stem separation, voice conversion and mixing."
+                )
+                personalized = gr.Audio(
+                    label="Personalized song",
+                    interactive=False,
+                    elem_id="personalized-output",
+                )
+                with gr.Accordion("Compare source and converted vocals", open=True):
+                    original = gr.Audio(label="Source song", interactive=False)
+                    converted = gr.Audio(
+                        label="Converted singing voice", interactive=False
+                    )
                 manifest = gr.File(label="Job report", interactive=False)
         mode.change(
             lambda selected: (
@@ -142,6 +206,7 @@ def launch(config: RuntimeConfig, *, port: int) -> None:
                 source,
                 caption,
                 lyrics,
+                language,
                 duration,
                 seed,
                 steps,
@@ -151,6 +216,10 @@ def launch(config: RuntimeConfig, *, port: int) -> None:
             outputs=[original, converted, personalized, manifest],
             concurrency_limit=1,
         )
-    demo.queue(default_concurrency_limit=1).launch(
-        server_name="127.0.0.1", server_port=port, share=False
+    demo.queue(default_concurrency_limit=1, max_size=3 if share else None).launch(
+        server_name="127.0.0.1",
+        server_port=port,
+        share=share,
+        auth=auth,
+        max_file_size="100mb" if share else None,
     )

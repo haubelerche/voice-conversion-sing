@@ -111,6 +111,12 @@ Both commands accept `--vocal-gain-db`, `--instrumental-gain-db`, and `--svc-cfg
 
 Open `http://127.0.0.1:7860`. Record or upload a speech reference, select the generation or conversion workflow, and preview the source, converted vocal and final mix. The local demo queues one inference job at a time and allows the final result and job report to be downloaded.
 
+To make the running demo available over a temporary HTTPS link, start it with `--share` after completing the model installation. The host computer must stay on and connected. You can set `SINGVOICE_DEMO_USER` and `SINGVOICE_DEMO_PASSWORD` in the launch environment to require a login. The credentials stay outside the repository.
+
+```powershell
+.venv/Scripts/singvoice.exe web --share
+```
+
 ## Job output
 
 Each invocation creates an isolated directory under `outputs/<job-id>/`.

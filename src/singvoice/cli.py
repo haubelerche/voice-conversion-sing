@@ -50,8 +50,11 @@ def build_parser() -> argparse.ArgumentParser:
         "doctor", help="Check model environments without loading checkpoints."
     )
     doctor.add_argument("--convert-only", action="store_true")
-    web = commands.add_parser("web", help="Launch the optional local Gradio demo.")
+    web = commands.add_parser("web", help="Launch the Gradio demo.")
     web.add_argument("--port", type=int, default=7860)
+    web.add_argument(
+        "--share", action="store_true", help="Create a temporary HTTPS share link."
+    )
     return parser
 
 
@@ -140,7 +143,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "web":
             from singvoice.web import launch
 
-            launch(config, port=args.port)
+            launch(config, port=args.port, share=args.share)
             return 0
         mix = MixSpec(
             args.svc_steps, args.svc_cfg, args.vocal_gain_db, args.instrumental_gain_db
